@@ -1,0 +1,85 @@
+<svg width="720" height="900" viewBox="0 0 720 900" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#555555" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="900" fill="#ffffff"/>
+
+  <text x="360" y="36" text-anchor="middle" font-size="20" font-weight="600" fill="#1a1a1a">Web Scraper — App Flow</text>
+
+  <!-- Browser UI -->
+  <rect x="260" y="60" width="200" height="56" rx="10" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="360" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#26215C">templates/index.html</text>
+  <text x="360" y="100" text-anchor="middle" font-size="12" fill="#3C3489">Browser UI — enter URL</text>
+
+  <line x1="360" y1="116" x2="360" y2="152" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="374" y="140" font-size="12" fill="#555555">POST /scrape</text>
+
+  <!-- /scrape route -->
+  <rect x="260" y="152" width="200" height="56" rx="10" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.2"/>
+  <text x="360" y="174" text-anchor="middle" font-size="14" font-weight="600" fill="#042C53">/scrape route</text>
+  <text x="360" y="192" text-anchor="middle" font-size="12" fill="#0C447C">starts background task</text>
+
+  <line x1="360" y1="208" x2="360" y2="244" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- scrape_website -->
+  <rect x="240" y="244" width="240" height="56" rx="10" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.2"/>
+  <text x="360" y="266" text-anchor="middle" font-size="14" font-weight="600" fill="#042C53">WebScraper.scrape_website()</text>
+  <text x="360" y="284" text-anchor="middle" font-size="12" fill="#0C447C">fetches page, builds soup</text>
+
+  <line x1="360" y1="300" x2="360" y2="336" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="360" y="326" text-anchor="middle" font-size="12" fill="#555555">runs in parallel (ThreadPoolExecutor)</text>
+
+  <!-- Parallel processors -->
+  <rect x="40"  y="336" width="150" height="56" rx="10" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="115" y="358" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">process_text</text>
+  <text x="115" y="376" text-anchor="middle" font-size="11" fill="#085041">title, headings, links</text>
+
+  <rect x="200" y="336" width="150" height="56" rx="10" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="275" y="358" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">process_images</text>
+  <text x="275" y="376" text-anchor="middle" font-size="11" fill="#085041">downloads each img</text>
+
+  <rect x="360" y="336" width="150" height="56" rx="10" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="435" y="358" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">process_videos</text>
+  <text x="435" y="376" text-anchor="middle" font-size="11" fill="#085041">video / iframe tags</text>
+
+  <rect x="520" y="336" width="160" height="56" rx="10" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="600" y="358" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">process_metadata</text>
+  <text x="600" y="376" text-anchor="middle" font-size="11" fill="#085041">description, author</text>
+
+  <!-- Converge -->
+  <line x1="115" y1="392" x2="330" y2="440" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="275" y1="392" x2="345" y2="440" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="435" y1="392" x2="375" y2="440" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="600" y1="392" x2="390" y2="440" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- progress_update -->
+  <rect x="250" y="440" width="220" height="56" rx="10" fill="#FAECE7" stroke="#D85A30" stroke-width="1.2"/>
+  <text x="360" y="462" text-anchor="middle" font-size="14" font-weight="600" fill="#4A1B0C">socketio.emit(progress_update)</text>
+  <text x="360" y="480" text-anchor="middle" font-size="12" fill="#712B13">live count sent per item</text>
+
+  <line x1="360" y1="496" x2="360" y2="532" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- scraping_complete -->
+  <rect x="250" y="532" width="220" height="56" rx="10" fill="#FAECE7" stroke="#D85A30" stroke-width="1.2"/>
+  <text x="360" y="554" text-anchor="middle" font-size="14" font-weight="600" fill="#4A1B0C">scraping_complete event</text>
+  <text x="360" y="572" text-anchor="middle" font-size="12" fill="#712B13">UI renders results</text>
+
+  <line x1="360" y1="588" x2="360" y2="624" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- download routes -->
+  <rect x="180" y="624" width="360" height="56" rx="10" fill="#F1EFE8" stroke="#888780" stroke-width="1.2"/>
+  <text x="360" y="646" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">POST /download  or  /download/video</text>
+  <text x="360" y="664" text-anchor="middle" font-size="12" fill="#444441">save_all_content()  /  download_video()</text>
+
+  <line x1="360" y1="680" x2="360" y2="716" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- output -->
+  <rect x="220" y="716" width="280" height="56" rx="10" fill="#F1EFE8" stroke="#888780" stroke-width="1.2"/>
+  <text x="360" y="738" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">scraped_data.json + files</text>
+  <text x="360" y="756" text-anchor="middle" font-size="12" fill="#444441">saved to your chosen folder</text>
+
+  <text x="360" y="810" text-anchor="middle" font-size="12" fill="#888888">Legend:  purple = UI   blue = Flask route   green = parallel processing   orange = live progress   gray = output</text>
+</svg>

@@ -1,0 +1,3 @@
+# Minimal requirements — just for Web_Scraping_with_BeautifulSoup.py / .ipynb
+requests==2.32.3
+beautifulsoup4==4.13.4

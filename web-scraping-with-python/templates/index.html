@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER SCRAPER v1.0</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Terminal Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #00ff00;
+            --secondary-color: #0f0;
+            --accent-color: #00ff00;
+            --dark-bg: #000;
+            --terminal-bg: rgba(0, 0, 0, 0.8);
+            --text-color: #00ff00;
+            --border-color: #00ff00;
+            --glow-color: rgba(0, 255, 0, 0.3);
+            --error-color: #ff0000;
+            --success-color: #00ff00;
+            --warning-color: #ffff00;
+            --info-color: #00ffff;
+            --panel-bg: rgba(0, 0, 0, 0.9);
+            --alert-color: #ff0000;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('https://i.imgur.com/8QZQZQZ.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .navbar {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 0 20px var(--glow-color);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--text-color) !important;
+            text-shadow: 0 0 10px var(--primary-color);
+            letter-spacing: 2px;
+            position: relative;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-brand::after {
+            content: "_";
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 80px);
+        }
+        
+        .control-panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 0;
+            box-shadow: 0 0 20px var(--glow-color);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .control-panel-title {
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--primary-color);
+            letter-spacing: 1px;
+        }
+        
+        .option-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .option-group-title {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .option-item:hover {
+            border-color: var(--border-color);
+            background-color: rgba(0, 255, 0, 0.1);
+        }
+        
+        .option-icon {
+            margin-right: 10px;
+            color: var(--text-color);
+            font-size: 1.2rem;
+        }
+        
+        .option-label {
+            flex-grow: 1;
+            color: var(--text-color);
+        }
+        
+        .option-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+        }
+        
+        .option-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .option-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        
+        .option-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--text-color);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .option-slider {
+            background-color: var(--success-color);
+        }
+        
+        input:checked + .option-slider:before {
+            transform: translateX(20px);
+        }
+        
+        .main-content {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 0;
+            box-shadow: 0 0 20px var(--glow-color);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .url-input-group {
+            margin-bottom: 20px;
+        }
+        
+        .url-input {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            width: 100%;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .url-input:focus {
+            outline: none;
+            border-color: var(--success-color);
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        
+        .execute-btn {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .execute-btn:hover {
+            background-color: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+        
+        .terminal-output {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--text-color);
+            margin-top: 20px;
+        }
+        
+        .terminal-line {
+            margin-bottom: 5px;
+            animation: typing 0.5s steps(40, end);
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .terminal-line::before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+        }
+        
+        .terminal-line.error::before {
+            color: var(--error-color);
+        }
+        
+        .terminal-line.warning::before {
+            color: var(--warning-color);
+        }
+        
+        .terminal-line.info::before {
+            color: var(--info-color);
+        }
+        
+        .progress-section {
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            background-color: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+        }
+        
+        .results-section {
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+        
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-color);
+            animation: scan-line 4s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .status-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            animation: alert-pulse 1s infinite;
+        }
+        
+        @keyframes alert-pulse {
+            0% { opacity: 0.1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 0.1; }
+        }
+        
+        .alert-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--alert-color);
+            padding: 20px;
+            color: var(--alert-color);
+            font-size: 2rem;
+            text-align: center;
+            text-shadow: 0 0 10px var(--alert-color);
+            box-shadow: 0 0 20px var(--alert-color);
+            display: none;
+            z-index: 1001;
+            animation: alert-shake 0.5s infinite;
+        }
+        
+        @keyframes alert-shake {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-2deg); }
+            75% { transform: translate(-50%, -50%) rotate(2deg); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+        
+        .hacker-image {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background-image: url('https://i.imgur.com/8QZQZQZ.jpg');
+            background-size: cover;
+            border-radius: 50%;
+            border: 2px solid var(--alert-color);
+            box-shadow: 0 0 20px var(--alert-color);
+            display: none;
+            z-index: 1002;
+            animation: image-pulse 2s infinite;
+        }
+        
+        @keyframes image-pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .attack-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.1),
+                rgba(255, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            display: none;
+            z-index: 999;
+            animation: attack-scan 2s linear infinite;
+        }
+        
+        @keyframes attack-scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .watermark {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: rgba(255, 0, 0, 0.3);
+            font-size: 0.8rem;
+            font-family: 'Share Tech Mono', monospace;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.1;
+        }
+        
+        .hacking-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            z-index: 1003;
+            font-family: 'Share Tech Mono', monospace;
+            color: #00ff00;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .hacking-screen::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.1),
+                rgba(0, 255, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .hacking-header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: pulse 1s infinite;
+        }
+        
+        .hacking-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            height: calc(100vh - 100px);
+        }
+        
+        .hacking-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff00;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .hacking-panel-title {
+            color: #ff0000;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .data-stream {
+            font-family: 'Share Tech Mono', monospace;
+            color: #00ff00;
+            line-height: 1.5;
+        }
+        
+        .data-stream span {
+            display: block;
+            margin-bottom: 5px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .progress-indicator {
+            position: relative;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff00;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #00ff00);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .binary-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+        
+        .binary-char {
+            position: absolute;
+            color: #00ff00;
+            font-size: 14px;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hacker Effects -->
+    <div class="scan-line"></div>
+    <div class="status-indicator"></div>
+    <div class="alert-overlay" id="alertOverlay"></div>
+    <div class="alert-message" id="alertMessage">TARGET COMPROMISED!</div>
+    <div class="hacker-image" id="hackerImage"></div>
+    <div class="attack-animation" id="attackAnimation"></div>
+    <div class="watermark">CYBER SCRAPER v1.0 | UNAUTHORIZED ACCESS DETECTED</div>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-terminal me-2"></i>
+                CYBER SCRAPER v1.0
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h3 class="control-panel-title">CONTROL PANEL</h3>
+            
+            <!-- URL Input -->
+            <div class="option-group">
+                <h4 class="option-group-title">TARGET URL</h4>
+                <input type="text" class="url-input" id="urlInput" placeholder="https://target.com">
+            </div>
+            
+            <!-- Scraping Options -->
+            <div class="option-group">
+                <h4 class="option-group-title">SCRAPING OPTIONS</h4>
+                
+                <div class="option-item">
+                    <i class="fas fa-file-alt option-icon"></i>
+                    <span class="option-label">Text Content</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="textOption" checked>
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-image option-icon"></i>
+                    <span class="option-label">Images</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="imagesOption" checked>
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-video option-icon"></i>
+                    <span class="option-label">Videos</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="videosOption" checked>
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-info-circle option-icon"></i>
+                    <span class="option-label">Metadata</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="metadataOption" checked>
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-code option-icon"></i>
+                    <span class="option-label">JavaScript</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="javascriptOption">
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Advanced Options -->
+            <div class="option-group">
+                <h4 class="option-group-title">ADVANCED OPTIONS</h4>
+                
+                <div class="option-item">
+                    <i class="fas fa-sitemap option-icon"></i>
+                    <span class="option-label">Follow Links</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="followLinksOption">
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-download option-icon"></i>
+                    <span class="option-label">Download Files</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="downloadFilesOption">
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="option-item">
+                    <i class="fas fa-lock option-icon"></i>
+                    <span class="option-label">Bypass Security</span>
+                    <label class="option-switch">
+                        <input type="checkbox" id="bypassSecurityOption">
+                        <span class="option-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Execute Button -->
+            <button class="execute-btn" id="scrapeBtn">
+                <i class="fas fa-play me-2"></i>INITIATE SCRAPING
+            </button>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Terminal Output -->
+            <div class="terminal-output" id="terminalOutput">
+                <div class="terminal-line info">[+] System initialized...</div>
+                <div class="terminal-line success">[+] Ready for scraping operation</div>
+            </div>
+            
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress mb-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%"></div>
+                </div>
+                <p class="text-muted mb-0" id="statusText">[+] Initializing scraping sequence...</p>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <!-- Directory Structure -->
+                <div class="result-card">
+                    <h5 class="result-title">DIRECTORY STRUCTURE</h5>
+                    <div class="terminal-output" id="directoryTree">
+                        <div class="terminal-line">scraped_data/</div>
+                        <div class="terminal-line">├── images/</div>
+                        <div class="terminal-line">├── videos/</div>
+                        <div class="terminal-line">├── text/</div>
+                        <div class="terminal-line">└── metadata/</div>
+                    </div>
+                </div>
+                
+                <!-- Text Results -->
+                <div class="result-card" id="textResults">
+                    <h5 class="result-title">TEXT DATA</h5>
+                    <div id="textContent"></div>
+                </div>
+                
+                <!-- Image Results -->
+                <div class="result-card" id="imageResults">
+                    <h5 class="result-title">IMAGES</h5>
+                    <div class="row" id="imageGallery"></div>
+                </div>
+                
+                <!-- Video Results -->
+                <div class="result-card" id="videoResults">
+                    <h5 class="result-title">VIDEOS</h5>
+                    <div id="videoList"></div>
+                </div>
+                
+                <!-- Metadata Results -->
+                <div class="result-card" id="metadataResults">
+                    <h5 class="result-title">METADATA</h5>
+                    <div id="metadataContent"></div>
+                </div>
+                
+                <!-- Save Button -->
+                <button class="execute-btn" id="saveBtn">
+                    <i class="fas fa-save me-2"></i>EXPORT DATA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script>
+        const socket = io();
+        let currentResults = {};
+        
+        // Initialize Socket.IO events
+        socket.on('scraping_complete', function(data) {
+            if (data.success) {
+                updateProgress(100);
+                addTerminalLine('[+] Scraping operation completed successfully', 'success');
+                setTimeout(() => {
+                    document.getElementById('progressSection').style.display = 'none';
+                    document.getElementById('resultsSection').style.display = 'block';
+                    displayResults();
+                }, 1000);
+            } else {
+                addTerminalLine('[-] Error occurred during scraping operation', 'error');
+                document.getElementById('progressSection').style.display = 'none';
+            }
+        });
+        
+        socket.on('progress_update', function(data) {
+            if (data.type === 'image') {
+                addTerminalLine(`[+] Downloaded ${data.count} images`, 'info');
+            } else if (data.type === 'video') {
+                addTerminalLine(`[+] Processed ${data.count} videos`, 'info');
+            }
+        });
+        
+        function addTerminalLine(text, type = 'info') {
+            const terminal = document.getElementById('terminalOutput');
+            const line = document.createElement('div');
+            line.className = `terminal-line ${type}`;
+            line.textContent = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        function showAttackAnimation() {
+            const alertOverlay = document.getElementById('alertOverlay');
+            const alertMessage = document.getElementById('alertMessage');
+            const hackerImage = document.getElementById('hackerImage');
+            const attackAnimation = document.getElementById('attackAnimation');
+            
+            // Show alert overlay
+            alertOverlay.style.display = 'block';
+            
+            // Show alert message
+            alertMessage.style.display = 'block';
+            
+            // Show hacker image
+            hackerImage.style.display = 'block';
+            
+            // Show attack animation
+            attackAnimation.style.display = 'block';
+            
+            // Add terminal message
+            addTerminalLine('[!] WARNING: TARGET COMPROMISED!', 'error');
+            addTerminalLine('[!] DATA EXTRACTION IN PROGRESS...', 'error');
+            addTerminalLine('[!] SECURITY BYPASSED!', 'error');
+            
+            // Hide animations after 3 seconds
+            setTimeout(() => {
+                alertOverlay.style.display = 'none';
+                alertMessage.style.display = 'none';
+                hackerImage.style.display = 'none';
+                attackAnimation.style.display = 'none';
+            }, 3000);
+        }
+        
+        function createBinaryRain() {
+            const binaryRain = document.getElementById('binaryRain');
+            const chars = '01';
+            const columns = Math.floor(window.innerWidth / 20);
+            
+            for (let i = 0; i < columns; i++) {
+                const char = document.createElement('div');
+                char.className = 'binary-char';
+                char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                char.style.left = `${i * 20}px`;
+                char.style.animationDuration = `${Math.random() * 2 + 1}s`;
+                char.style.animationDelay = `${Math.random() * 2}s`;
+                binaryRain.appendChild(char);
+            }
+        }
+        
+        function addDataStream(text, type = 'data') {
+            const stream = document.getElementById(type === 'data' ? 'dataStream' : 'systemStream');
+            const span = document.createElement('span');
+            span.textContent = text;
+            stream.appendChild(span);
+            stream.scrollTop = stream.scrollHeight;
+        }
+        
+        function showHackingScreen() {
+            const hackingScreen = document.getElementById('hackingScreen');
+            hackingScreen.style.display = 'block';
+            createBinaryRain();
+            
+            // Simulate data extraction
+            const dataMessages = [
+                '[*] Bypassing security protocols...',
+                '[*] Extracting text content...',
+                '[*] Downloading media files...',
+                '[*] Analyzing metadata...',
+                '[*] Compressing data...',
+                '[*] Establishing secure connection...'
+            ];
+            
+            // Simulate system penetration
+            const systemMessages = [
+                '[*] Scanning target system...',
+                '[*] Identifying vulnerabilities...',
+                '[*] Exploiting security gaps...',
+                '[*] Gaining system access...',
+                '[*] Elevating privileges...',
+                '[*] Establishing persistence...'
+            ];
+            
+            let progress = 0;
+            const progressBar = document.getElementById('attackProgress');
+            
+            const interval = setInterval(() => {
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        hackingScreen.style.display = 'none';
+                    }, 2000);
+                    return;
+                }
+                
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+                
+                if (Math.random() > 0.5) {
+                    addDataStream(dataMessages[Math.floor(Math.random() * dataMessages.length)]);
+                }
+                if (Math.random() > 0.5) {
+                    addDataStream(systemMessages[Math.floor(Math.random() * systemMessages.length)], 'system');
+                }
+            }, 500);
+        }
+        
+        // Modify the scrape button click handler
+        document.getElementById('scrapeBtn').addEventListener('click', function() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                addTerminalLine('[-] Error: No target URL provided', 'error');
+                return;
+            }
+            
+            showAttackAnimation();
+            showHackingScreen();
+            
+            const options = {
+                text: document.getElementById('textOption').checked,
+                images: document.getElementById('imagesOption').checked,
+                videos: document.getElementById('videosOption').checked,
+                metadata: document.getElementById('metadataOption').checked,
+                javascript: document.getElementById('javascriptOption').checked,
+                followLinks: document.getElementById('followLinksOption').checked,
+                downloadFiles: document.getElementById('downloadFilesOption').checked,
+                bypassSecurity: document.getElementById('bypassSecurityOption').checked
+            };
+            
+            addTerminalLine(`[+] Initiating attack on target: ${url}`, 'error');
+            addTerminalLine('[+] Selected attack vectors: ' + Object.entries(options)
+                .filter(([_, value]) => value)
+                .map(([key]) => key)
+                .join(', '), 'error');
+            
+            // Show progress section
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            updateProgress(0);
+            document.getElementById('statusText').textContent = '[+] Attack in progress...';
+            
+            // Send request to server
+            fetch('/scrape', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ url, options })
+            });
+        });
+        
+        // Save button click handler
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            const saveDir = prompt('[>] Enter target directory for data export:');
+            if (!saveDir) return;
+            
+            addTerminalLine(`[+] Exporting data to: ${saveDir}`, 'info');
+            
+            fetch('/download', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ save_dir: saveDir })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    addTerminalLine('[+] Data export completed successfully', 'success');
+                } else {
+                    addTerminalLine('[-] Error during data export: ' + data.error, 'error');
+                }
+            });
+        });
+        
+        // Update progress bar
+        function updateProgress(percent) {
+            const progressBar = document.querySelector('.progress-bar');
+            progressBar.style.width = percent + '%';
+        }
+        
+        // Display results
+        function displayResults() {
+            // Display text content
+            if (currentResults.text) {
+                const textContent = document.getElementById('textContent');
+                textContent.innerHTML = `
+                    <div class="terminal-output">
+                        <div class="terminal-line success">[+] Title: ${currentResults.text.title}</div>
+                        <div class="terminal-line info">[+] Headings:</div>
+                        ${Object.entries(currentResults.text.headings)
+                            .map(([level, headings]) => 
+                                headings.map(h => `<div class="terminal-line">├── ${level}: ${h}</div>`).join(''))
+                            .join('')}
+                        <div class="terminal-line info">[+] Paragraphs:</div>
+                        ${currentResults.text.paragraphs.map(p => `<div class="terminal-line">├── ${p}</div>`).join('')}
+                    </div>
+                `;
+            }
+            
+            // Display images
+            if (currentResults.images) {
+                const imageGallery = document.getElementById('imageGallery');
+                imageGallery.innerHTML = currentResults.images.map(img => `
+                    <div class="col-md-3 mb-3">
+                        <div class="result-card">
+                            <img src="${img.url}" class="img-fluid" alt="Scraped image">
+                            <div class="terminal-line success">[+] ${img.filename}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Display videos
+            if (currentResults.videos) {
+                const videoList = document.getElementById('videoList');
+                videoList.innerHTML = currentResults.videos.map(video => `
+                    <div class="result-card">
+                        <div class="terminal-line success">[+] ${video.type === 'youtube' ? 'YouTube Video' : 'Video'}</div>
+                        <div class="terminal-line info">├── URL: ${video.url}</div>
+                        <button class="execute-btn download-video mt-2" 
+                                data-url="${video.url}">
+                            <i class="fas fa-download me-2"></i>DOWNLOAD
+                        </button>
+                    </div>
+                `).join('');
+                
+                // Add video download handlers
+                document.querySelectorAll('.download-video').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.dataset.url;
+                        addTerminalLine(`[+] Downloading video: ${url}`, 'info');
+                        
+                        fetch('/download/video', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ url })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message) {
+                                addTerminalLine('[+] Video download completed', 'success');
+                            } else {
+                                addTerminalLine('[-] Error downloading video: ' + data.error, 'error');
+                            }
+                        });
+                    });
+                });
+            }
+            
+            // Display metadata
+            if (currentResults.metadata) {
+                const metadataContent = document.getElementById('metadataContent');
+                metadataContent.innerHTML = `
+                    <div class="terminal-output">
+                        <div class="terminal-line success">[+] Description: ${currentResults.metadata.description}</div>
+                        <div class="terminal-line success">[+] Keywords: ${currentResults.metadata.keywords}</div>
+                        <div class="terminal-line success">[+] Author: ${currentResults.metadata.author}</div>
+                        <div class="terminal-line success">[+] Viewport: ${currentResults.metadata.viewport}</div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+
+    <!-- Add after existing body content -->
+    <div class="hacking-screen" id="hackingScreen">
+        <div class="hacking-header">
+            <h2>CYBER ATTACK IN PROGRESS</h2>
+            <div class="progress-indicator">
+                <div class="progress-bar" id="attackProgress"></div>
+            </div>
+        </div>
+        <div class="hacking-content">
+            <div class="hacking-panel">
+                <h3 class="hacking-panel-title">DATA EXTRACTION</h3>
+                <div class="data-stream" id="dataStream"></div>
+            </div>
+            <div class="hacking-panel">
+                <h3 class="hacking-panel-title">SYSTEM PENETRATION</h3>
+                <div class="data-stream" id="systemStream"></div>
+            </div>
+        </div>
+        <div class="binary-rain" id="binaryRain"></div>
+    </div>
+</body>
+</html> 
