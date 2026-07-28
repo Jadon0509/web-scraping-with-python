@@ -28,7 +28,7 @@ A complete collection of Python web scraping tools — from a beginner-friendly 
 
 ## 🔄 How the web app (`app.py`) flows
 
-![Web scraper app flow](docs/workflow-diagram.svg)
+![Web scraper app flow](workflow-diagram.svg)
 
 1. You open `templates/index.html` in the browser and enter a target URL.
 2. The page sends `POST /scrape` with the URL and your selected options (text/images/videos/metadata).
