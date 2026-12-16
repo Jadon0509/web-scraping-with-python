@@ -2,7 +2,7 @@
 
 A complete collection of Python web scraping tools — from a beginner-friendly BeautifulSoup tutorial to a full-featured desktop GUI and a Flask + Selenium/Playwright powered scraping web app.
 
-![web scraping with python](WEB_SCRAPING.jpg)
+![web scraping with python](web-scraping-with-python/WEB_SCRAPING.jpg)
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue.svg)
 ![BeautifulSoup](https://img.shields.io/badge/BeautifulSoup-4-green.svg)
@@ -62,8 +62,8 @@ A complete collection of Python web scraping tools — from a beginner-friendly 
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/<your-username>/web-scraping-with-python.git
-   cd web-scraping-with-python
+   git clone https://github.com/Jadon0509/web-scraping-with-python.git
+   cd web-scraping-with-python/web-scraping-with-python
    ```
 
 2. Create a virtual environment (recommended)
@@ -158,7 +158,7 @@ web-scraping-with-python/
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](../../issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/Jadon0509/web-scraping-with-python/issues).
 
 ## 📄 License
 
