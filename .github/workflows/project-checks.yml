@@ -1,0 +1,36 @@
+name: Project checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          cd web-scraping-with-python
+          python -m pip install requests beautifulsoup4 beautifultable
+          python - <<'PY'
+          from pathlib import Path
+          import web_scraping_command_line_tool as cli
+          soup = cli.BeautifulSoup('<img><p>hello</p>', 'html.parser')
+          out = cli.proccess_beautiful_soup_data(soup)
+          assert out['title'] == 'Untitled' and not out['all_images_source_data']
+          file = Path("fixture-history.json")
+          assert cli.load_json(file) == {"scraped_data": {}}
+          cli.save_scraped_data_in_json({"scraped_data":{"a":out}},file)
+          assert cli.load_json(file)['scraped_data']['a'] == out
+          file.write_text("{")
+          try:
+              cli.load_json(file)
+          except ValueError:
+              assert file.read_text() == "{"
+          else:
+              raise AssertionError('Invalid history accepted')
+          PY
